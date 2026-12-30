@@ -1,0 +1,29 @@
+name: Google 专属组
+desc: Google 专属策略组（Ordiluna 规则集，每日更新）。YouTube/Gemini/FCM 由前置守卫规则保持原走向，不被 Google 集抢走。默认日本，可在组内切地区。
+category: 分流
+author: 馒头
+version: '1.0.0'
+
+proxy-groups: #!append
+  - name: Google
+    type: select
+    proxies: ["🇯🇵 日本节点", "🇭🇰 香港节点", "🇸🇬 新加坡节点", "🇺🇲 美国节点", "🇨🇳 台湾节点", "节点选择", "全球直连"]
+rule-providers:
+  ordiluna-google:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Google/Google.yaml
+    interval: 86400
+rules:
+  - DOMAIN-SUFFIX,youtube.com,油管视频
+  - DOMAIN-SUFFIX,googlevideo.com,油管视频
+  - DOMAIN-SUFFIX,ytimg.com,油管视频
+  - DOMAIN-SUFFIX,ggpht.com,油管视频
+  - DOMAIN-SUFFIX,youtubei.googleapis.com,油管视频
+  - DOMAIN-SUFFIX,gemini.google.com,🇯🇵 日本节点
+  - DOMAIN-SUFFIX,gemini.google,🇯🇵 日本节点
+  - DOMAIN-SUFFIX,gemini.gstatic.com,🇯🇵 日本节点
+  - DOMAIN-KEYWORD,mtalk,Ai平台
+  - DOMAIN-SUFFIX,fcm.googleapis.com,Ai平台
+  - RULE-SET,ordiluna-google,Google
