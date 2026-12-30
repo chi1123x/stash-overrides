@@ -17,6 +17,15 @@ rules:
   - DOMAIN-SUFFIX,cloudflare-ech.com,🇺🇲 美国节点
   # Cloudflare 人机验证域名直连，避免与直连站点出口不一致
   - DOMAIN-SUFFIX,challenges.cloudflare.com,全球直连
+  # 苹果商店接口域名走香港：DNS 防泄漏覆写 #!replace 顶掉了合集的苹果 DNS 策略，
+  # 这些域名经 1.1.1.1 解析(0.4-1.7s)再直连海外 IP，内购页转圈很久；下载域名不在此列，继续直连
+  - DOMAIN,bag.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,buy.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN-KEYWORD,-buy.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,init.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,pd.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,sandbox.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,mzstorekit.itunes.apple.com,🇭🇰 香港节点
 dns:
   nameserver-policy:
     '+.apple.com': ['https://dns.alidns.com/dns-query', 'https://doh.pub/dns-query']
