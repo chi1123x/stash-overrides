@@ -1,0 +1,68 @@
+name: 分流补齐 · 各走各的
+desc: 19个服务各建专属组，规则集来自 Ordiluna，每日更新，默认出口与安装前一致。
+category: 分流
+author: 馒头
+version: '1.0.0'
+
+proxy-groups: #!append
+  - {name: Twitter, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Instagram, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Facebook, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: TikTok, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Spotify, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Disney+, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: HBO, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Hulu, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Discord, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Twitch, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Pixiv, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Reddit, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Wikipedia, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: PayPal, type: select, proxies: [🇭🇰 香港节点, 🇯🇵 日本节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: GitHub, type: select, proxies: [🇸🇬 新加坡节点, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇺🇲 美国节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Dropbox, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Notion, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: LINE, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+  - {name: Amazon, type: select, proxies: [🇯🇵 日本节点, 🇭🇰 香港节点, 🇺🇲 美国节点, 🇸🇬 新加坡节点, 🇨🇳 台湾节点, 节点选择, 全球直连]}
+
+rule-providers:
+  ordiluna-twitter: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Twitter/Twitter.yaml', path: ./ruleset/ordiluna-twitter.yaml, interval: 86400}
+  ordiluna-instagram: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Instagram/Instagram.yaml', path: ./ruleset/ordiluna-instagram.yaml, interval: 86400}
+  ordiluna-facebook: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Facebook/Facebook.yaml', path: ./ruleset/ordiluna-facebook.yaml, interval: 86400}
+  ordiluna-tiktok: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/TikTok/TikTok.yaml', path: ./ruleset/ordiluna-tiktok.yaml, interval: 86400}
+  ordiluna-spotify: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Spotify/Spotify.yaml', path: ./ruleset/ordiluna-spotify.yaml, interval: 86400}
+  ordiluna-disney: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Disney/Disney.yaml', path: ./ruleset/ordiluna-disney.yaml, interval: 86400}
+  ordiluna-hbo: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/HBO/HBO.yaml', path: ./ruleset/ordiluna-hbo.yaml, interval: 86400}
+  ordiluna-hulu: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Hulu/Hulu.yaml', path: ./ruleset/ordiluna-hulu.yaml, interval: 86400}
+  ordiluna-discord: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Discord/Discord.yaml', path: ./ruleset/ordiluna-discord.yaml, interval: 86400}
+  ordiluna-twitch: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Twitch/Twitch.yaml', path: ./ruleset/ordiluna-twitch.yaml, interval: 86400}
+  ordiluna-pixiv: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Pixiv/Pixiv.yaml', path: ./ruleset/ordiluna-pixiv.yaml, interval: 86400}
+  ordiluna-reddit: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Reddit/Reddit.yaml', path: ./ruleset/ordiluna-reddit.yaml, interval: 86400}
+  ordiluna-wikipedia: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Wikipedia/Wikipedia.yaml', path: ./ruleset/ordiluna-wikipedia.yaml, interval: 86400}
+  ordiluna-paypal: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/PayPal/PayPal.yaml', path: ./ruleset/ordiluna-paypal.yaml, interval: 86400}
+  ordiluna-github: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/GitHub/GitHub.yaml', path: ./ruleset/ordiluna-github.yaml, interval: 86400}
+  ordiluna-dropbox: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Dropbox/Dropbox.yaml', path: ./ruleset/ordiluna-dropbox.yaml, interval: 86400}
+  ordiluna-notion: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Notion/Notion.yaml', path: ./ruleset/ordiluna-notion.yaml, interval: 86400}
+  ordiluna-line: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Line/Line.yaml', path: ./ruleset/ordiluna-line.yaml, interval: 86400}
+  ordiluna-amazon: {type: http, behavior: classical, format: yaml, url: 'https://raw.githubusercontent.com/mingforge/ios-rules/main/rule/Stash/Amazon/Amazon.yaml', path: ./ruleset/ordiluna-amazon.yaml, interval: 86400}
+
+rules:
+  - RULE-SET,ordiluna-twitter,Twitter
+  - RULE-SET,ordiluna-instagram,Instagram
+  - RULE-SET,ordiluna-facebook,Facebook
+  - RULE-SET,ordiluna-tiktok,TikTok
+  - RULE-SET,ordiluna-spotify,Spotify
+  - RULE-SET,ordiluna-disney,Disney+
+  - RULE-SET,ordiluna-hbo,HBO
+  - RULE-SET,ordiluna-hulu,Hulu
+  - RULE-SET,ordiluna-discord,Discord
+  - RULE-SET,ordiluna-twitch,Twitch
+  - RULE-SET,ordiluna-pixiv,Pixiv
+  - RULE-SET,ordiluna-reddit,Reddit
+  - RULE-SET,ordiluna-wikipedia,Wikipedia
+  - RULE-SET,ordiluna-paypal,PayPal
+  - RULE-SET,ordiluna-github,GitHub
+  - RULE-SET,ordiluna-dropbox,Dropbox
+  - RULE-SET,ordiluna-notion,Notion
+  - RULE-SET,ordiluna-line,LINE
+  - RULE-SET,ordiluna-amazon,Amazon
