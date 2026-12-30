@@ -25,7 +25,16 @@ rules:
   - DOMAIN,init.itunes.apple.com,🇭🇰 香港节点
   - DOMAIN,pd.itunes.apple.com,🇭🇰 香港节点
   - DOMAIN,sandbox.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,bag.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,buy.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN-KEYWORD,-buy.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,init.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,pd.itunes.apple.com,🇭🇰 香港节点
+  - DOMAIN,sandbox.itunes.apple.com,🇭🇰 香港节点
   - DOMAIN,mzstorekit.itunes.apple.com,🇭🇰 香港节点
+  # iMessage/iCloud 内容域名经 1.1.1.1 解析到美国 IP 直连上传慢，走香港中转
+  - DOMAIN-KEYWORD,-content.icloud.com,🇭🇰 香港节点
+  - DOMAIN-SUFFIX,icloud-content.com,🇭🇰 香港节点
 dns:
   nameserver-policy:
     '+.apple.com': ['https://dns.alidns.com/dns-query', 'https://doh.pub/dns-query']
