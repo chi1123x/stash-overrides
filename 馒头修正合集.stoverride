@@ -1,0 +1,36 @@
+name: 馒头修正合集
+desc: 分流误伤修正合集，以后新修正都加在这里。须排在分流补齐与 Google 专属组之前。
+category: 分流
+author: 馒头
+version: '1.0.0'
+rules:
+  # 抖音被 TikTok 规则集误带走日本节点
+  - DOMAIN-SUFFIX,snssdk.com,全球直连
+  - DOMAIN-SUFFIX,amemv.com,全球直连
+  - DOMAIN-SUFFIX,douyinpic.com,全球直连
+  - DOMAIN-SUFFIX,douyinstatic.com,全球直连
+  - DOMAIN-SUFFIX,bytegecko.com,全球直连
+  - DOMAIN-SUFFIX,qishui.com,全球直连
+  - DOMAIN-SUFFIX,douyin.com,全球直连
+  # linux.do 被 Google 规则集误收，ECH 握手在港/日出口失败，走美国
+  - DOMAIN-SUFFIX,linux.do,🇺🇲 美国节点
+  - DOMAIN-SUFFIX,cloudflare-ech.com,🇺🇲 美国节点
+  # Cloudflare 人机验证域名直连，避免与直连站点出口不一致
+  - DOMAIN-SUFFIX,challenges.cloudflare.com,全球直连
+dns:
+  nameserver-policy:
+    '+.apple.com': ['223.5.5.5', '119.29.29.29']
+    '+.mzstatic.com': ['223.5.5.5', '119.29.29.29']
+    '+.cdn-apple.com': ['223.5.5.5', '119.29.29.29']
+http:
+  force-http-engine:
+    - 'app.10099.com.cn:443'
+  mitm:
+    - 'app.10099.com.cn'
+  mock:
+    - match: '^https?://app\.10099\.com\.cn/contact-web/api/version/getFlashScreenPage'
+      status-code: 200
+      base64: ''
+  body-rewrite:
+    - '^https?://app\.10099\.com\.cn/contact-web/api/content/qryPosterStand response-jq if type == "object" and (.data | type) == "array" then .data |= map(select(type == "object" and ((.posterStandName? // "") | tostring | test("中部业务菜单|导航栏|我的-特色|个人中心|客服|话费|流量|充值|账单")))) else . end'
+    - '^https?://app\.10099\.com\.cn/contact-web/api/content/qryNavigationMenuList response-jq if type == "object" and (.data | type) == "array" then .data |= map(if (type == "object" and (.children | type) == "array") then .children |= map(select(type != "object" or ((.catalogName? // "") | tostring | test("视听|权益|靓号|套餐|会员") | not))) else . end) else . end'
