@@ -1,0 +1,21 @@
+name: 秋风广告规则 AWAvenue
+desc: |-
+  秋风广告规则（广告+隐私+不受欢迎，约一千条）作为规则集指向「广告拦截」组，每日自动更新。已在前面放行微信图片等易误杀域名。出现异常时关掉本覆写即可回滚。
+category: 去广告
+author: 馒头
+version: '1.0.0'
+
+rule-providers:
+  awavenue-ads:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash-Classical.yaml
+    path: ./ruleset/awavenue-ads.yaml
+    interval: 86400
+
+rules:
+  - DOMAIN-SUFFIX,wxs.qq.com,全球直连
+  - DOMAIN-SUFFIX,qpic.cn,全球直连
+  - DOMAIN-SUFFIX,wxsnsdy.tc.qq.com,全球直连
+  - RULE-SET,awavenue-ads,广告拦截
