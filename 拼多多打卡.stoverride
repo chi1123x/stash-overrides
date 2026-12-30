@@ -1,0 +1,119 @@
+name: 拼多多打卡（Stash 转换版）
+desc: 自动获取 CK，每天定时完成百亿补贴会员打卡和消费券点亮，每 6 小时保活。导入后打开拼多多进百亿补贴会员打卡页一次抓凭证，再进消费券页一次抓点亮参数。由 Egern 版 PDD_CheckIn 转换，脚本运行时从原作者仓库拉取并缓存（每日刷新）。需开启 MitM 并信任证书。
+author: ZenMoFiShi / iBL3ND（转换：馒头）
+homepage: https://github.com/IBL3ND/module
+icon: https://iili.io/o52Mdge.png
+category: 签到
+version: 1.0.0
+arguments-version: 1
+arguments:
+  capture:
+    title: 获取CK（保持开启自动刷新）
+    type: switch
+    default: true
+  sign:
+    title: 自动签到
+    type: switch
+    default: true
+  light:
+    title: 消费券点亮
+    type: switch
+    default: true
+  hour:
+    title: 签到小时
+    type: select
+    default: '8'
+    options:
+    - value: '0'
+      label: 0 点
+    - value: '1'
+      label: 1 点
+    - value: '2'
+      label: 2 点
+    - value: '3'
+      label: 3 点
+    - value: '4'
+      label: 4 点
+    - value: '5'
+      label: 5 点
+    - value: '6'
+      label: 6 点
+    - value: '7'
+      label: 7 点
+    - value: '8'
+      label: 8 点
+    - value: '9'
+      label: 9 点
+    - value: '10'
+      label: 10 点
+    - value: '11'
+      label: 11 点
+    - value: '12'
+      label: 12 点
+    - value: '13'
+      label: 13 点
+    - value: '14'
+      label: 14 点
+    - value: '15'
+      label: 15 点
+    - value: '16'
+      label: 16 点
+    - value: '17'
+      label: 17 点
+    - value: '18'
+      label: 18 点
+    - value: '19'
+      label: 19 点
+    - value: '20'
+      label: 20 点
+    - value: '21'
+      label: 21 点
+    - value: '22'
+      label: 22 点
+    - value: '23'
+      label: 23 点
+  minute:
+    title: 签到分钟
+    type: select
+    default: '0'
+    options:
+    - value: '0'
+      label: 0 分
+    - value: '5'
+      label: 5 分
+    - value: '10'
+      label: 10 分
+    - value: '15'
+      label: 15 分
+    - value: '20'
+      label: 20 分
+    - value: '30'
+      label: 30 分
+    - value: '45'
+      label: 45 分
+cron:
+  script:
+  - name: pdd-checkin
+    cron: ${args.minute} ${args.hour} * * *
+    timeout: 180
+    argument: '{"PDD_SIGN":${args.sign|json},"PDD_LIGHT":${args.light|json}}'
+  - name: pdd-checkin
+    cron: 7 */6 * * *
+    timeout: 60
+    argument: '{"PDD_KEEPALIVE":"true"}'
+http:
+  mitm:
+  - m.pinduoduo.net
+  - api.pinduoduo.com
+  - mobile.yangkeduo.com
+  script:
+  - match: ^https:\/\/(?:m\.pinduoduo\.net|api\.pinduoduo\.com\/api|mobile\.yangkeduo\.com)\/
+    name: pdd-checkin
+    type: request
+    require-body: false
+    timeout: 10
+    argument: '{"PDD_CAPTURE":${args.capture|json}}'
+script-providers:
+  pdd-checkin:
+    interval: 86400
+    payload: "// Stash adapter for IBL3ND PDD_CheckIn (Egern ctx style).\n// Fetches the upstream script, caches it in persistent storage (refresh daily),\n// and runs it with a ctx shim built from Stash globals.\n(function () {\n  var SRC_URL = \"https://raw.githubusercontent.com/IBL3ND/js/main/PDD_CheckIn.js\";\n  var CACHE_KEY = \"pdd_checkin_src_cache_v1\";\n  var CACHE_AT_KEY = \"pdd_checkin_src_cache_at_v1\";\n\n  var env = {};\n  try { env = JSON.parse($argument || \"{}\"); } catch (e) { env = {}; }\n  Object.keys(env).forEach(function (k) { env[k] = String(env[k]); });\n\n  function httpReq(method, url, opts) {\n    return new Promise(function (resolve, reject) {\n      var req = { url: url, headers: (opts && opts.headers) || {}, timeout: Math.ceil(((opts && opts.timeout) || 20000) / 1000) };\n      if (opts && opts.body != null) req.body = opts.body;\n      var fn = method === \"POST\" ? $httpClient.post : $httpClient.get;\n      fn(req, function (error, response, data) {\n        if (error) { reject(new Error(String(error))); return; }\n        var headers = (response && response.headers) || {};\n        resolve({\n          status: response && response.status,\n          headers: headers,\n          text: function () { return Promise.resolve(data || \"\"); },\n          json: function () { return Promise.resolve(JSON.parse(data || \"null\")); },\n        });\n      });\n    });\n  }\n\n  var ctx = {\n    env: env,\n    storage: {\n      get: function (k) { return $persistentStore.read(k); },\n      set: function (k, v) { $persistentStore.write(v, k); },\n    },\n    notify: function (n) { $notification.post(n.title || \"拼多多打卡\", \"\", n.body || \"\"); },\n    http: {\n      get: function (url, opts) { return httpReq(\"GET\", url, opts); },\n      post: function (url, opts) { return httpReq(\"POST\", url, opts); },\n    },\n  };\n  if (typeof $request !== \"undefined\" && $request && $request.url) ctx.request = $request;\n\n  function runSource(src) {\n    var code = src.replace(/export\\s+default\\s+async\\s+function/, \"async function __pddMain\");\n    var main = eval(code + \"\\n;__pddMain;\");\n    return main(ctx);\n  }\n\n  function fetchSource() {\n    return httpReq(\"GET\", SRC_URL, { timeout: 20000 }).then(function (res) {\n      return res.text();\n    }).then(function (src) {\n      if (src && src.indexOf(\"__pddMain\") === -1 && src.indexOf(\"export default\") !== -1) {\n        $persistentStore.write(src, CACHE_KEY);\n        $persistentStore.write(String(Date.now()), CACHE_AT_KEY);\n      }\n      return src;\n    });\n  }\n\n  var cached = $persistentStore.read(CACHE_KEY);\n  var cachedAt = parseInt($persistentStore.read(CACHE_AT_KEY) || \"0\", 10);\n  var fresh = cached && Date.now() - cachedAt < 86400000;\n  var start = fresh ? Promise.resolve(cached) : fetchSource().catch(function () { return cached; });\n\n  start.then(function (src) {\n    if (!src) throw new Error(\"无法获取上游脚本\");\n    return runSource(src);\n  }).then(function () {\n    $done({});\n  }).catch(function (e) {\n    console.log(\"[拼多多打卡 Stash 适配] \" + String((e && e.message) || e));\n    $done({});\n  });\n})();\n"
