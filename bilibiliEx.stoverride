@@ -1,0 +1,325 @@
+name: bilibiliEx（Stash 转换版）
+desc: 哔哩哔哩增强去广告：过滤推荐/竖屏、隐藏热搜与推广、直播最高画质、CDN优化、解锁付费装扮等。由 Egern 版 bilibiliEx 转换，脚本走原作者 Surge 版。需开启 MitM 并信任证书；与已有哔哩去广告覆写不要同时启用。
+author: nekosayax（转换：馒头）
+homepage: https://github.com/nekosayax/bilibiliEx
+icon: https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/icon/bilibili.png
+category: 哔哩哔哩
+version: 1.0.0
+arguments-version: 1
+arguments:
+  cdnOptimize:
+    title: CDN优化
+    type: switch
+    default: true
+  pcdnHost:
+    title: CDN主机名
+    type: select
+    default: '0'
+    options:
+    - value: '0'
+      label: 0 阿里云 mirrorali
+    - value: '1'
+      label: 1 阿里云 mirroralib
+    - value: '2'
+      label: 2 阿里云 mirroralio1
+    - value: '3'
+      label: 3 阿里云 mirroraliov（海外）
+    - value: '4'
+      label: 4 腾讯云 mirrorcos
+    - value: '5'
+      label: 5 腾讯云 mirrorcosb
+    - value: '6'
+      label: 6 腾讯云 mirrorcoso1
+    - value: '7'
+      label: 7 腾讯云 mirrorcosov（海外）
+    - value: '8'
+      label: 8 华为云 mirrorhw
+    - value: '9'
+      label: 9 华为云 mirrorhwo1
+    - value: '10'
+      label: 10 华为云 mirror08c
+    - value: '11'
+      label: 11 华为云 mirrorhwov（海外）
+  unlockPaidGarment:
+    title: 解锁付费个性装扮
+    type: switch
+    default: true
+  followingHotTopics:
+    title: 隐藏关注页热门话题
+    type: switch
+    default: true
+  followingMostVisited:
+    title: 隐藏关注页最常访问
+    type: switch
+    default: true
+  followingMostVisitedLiveOnly:
+    title: 关注页最常访问仅显示直播
+    type: switch
+    default: false
+  hideSearchGamePromo:
+    title: 隐藏搜索结果页游戏推广
+    type: switch
+    default: true
+  hideSearchRelated:
+    title: 隐藏搜索结果页相关搜索
+    type: switch
+    default: true
+  dmCommand:
+    title: 隐藏交互式弹幕
+    type: switch
+    default: true
+  hideCreatorCenter:
+    title: 隐藏我的页创作中心
+    type: switch
+    default: true
+  hideMineVip:
+    title: 隐藏我的页开通会员
+    type: switch
+    default: true
+  hideSearchTrending:
+    title: 隐藏搜索页热搜
+    type: switch
+    default: true
+  hideSearchDiscover:
+    title: 隐藏搜索页搜索发现
+    type: switch
+    default: true
+  hideSearchDefaultWords:
+    title: 隐藏搜索框热词
+    type: switch
+    default: true
+  hideLiveBanner:
+    title: 隐藏直播页顶部轮播图
+    type: switch
+    default: true
+  liveHighestQuality:
+    title: 直播强制最高画质
+    type: switch
+    default: true
+  feedVideoOnly:
+    title: 过滤推荐页视频流
+    type: switch
+    default: true
+  hideFeedVertical:
+    title: 过滤推荐页竖屏视频
+    type: switch
+    default: true
+  hideViewEndPage:
+    title: 隐藏播放结束页广告
+    type: switch
+    default: true
+rules:
+- DST-PORT,4480,REJECT-DROP
+- DST-PORT,4483,REJECT-DROP
+- DST-PORT,9102,REJECT-DROP
+http:
+  mitm:
+  - manga.bilibili.com
+  - api.live.bilibili.com
+  - api.vc.bilibili.com
+  - app.bilibili.com
+  - app.biliapi.net
+  - app.biliapi.com
+  - api.bilibili.com
+  - api.biliapi.net
+  - grpc.biliapi.net
+  - grpc.bilibili.com
+  - api.live.biliapi.net
+  mock:
+  - match: ^https:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.interface\.v1\.Teenagers\/ModeStatus$
+    base64: AAAAABMKEQgCEgl0ZWVuYWdlcnMgAioA
+    status-code: 200
+    headers:
+      Content-Type: application/grpc
+      grpc-status: '0'
+  - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.viewunite\.v1\.View\/PlayPause$
+    base64: AAAAAAA=
+    status-code: 200
+    headers:
+      Content-Type: application/grpc
+      grpc-status: '0'
+  - match: ^https?:\/\/api\.bili(bili\.com|api\.net)\/x\/vip\/ads\/materials\?
+    text: '{"code":-404,"message":"-404","ttl":1,"data":null}'
+    status-code: 200
+    headers:
+      Content-Type: application/json
+  - match: ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/splash\/list\?
+    text: '{"code":0,"message":"OK","ttl":1,"data":{"max_time":0,"min_interval":31536000,"pull_interval":31536000,"keep_ids":[],"show":[],"list":[{}],"splash_request_id":""}}'
+    status-code: 200
+    headers:
+      Content-Type: application/json
+  - match: ^https?:\/\/manga\.bilibili\.com\/twirp\/comic\.v\d\.Comic\/Flash(\?|$)
+    text: '{}'
+    status-code: 200
+    headers:
+      Content-Type: application/json
+  - match: ^https?:\/\/manga\.bilibili\.com\/twirp\/comic\.v\d\.Comic\/ListFlash(\?|$)
+    text: '{}'
+    status-code: 200
+    headers:
+      Content-Type: application/json
+  - match: ^https?:\/\/api\.live\.bilibili\.com\/xlive\/e-commerce-interface\/v1\/ecommerce-user\/get_shopping_info\?
+    text: '{}'
+    status-code: 200
+    headers:
+      Content-Type: application/json
+  - match: ^https:\/\/api\.bilibili\.com\/pgc\/activity\/deliver\/material\/receive\?
+    text: '{"code":0,"data":{"closeType":"close_win","container":[],"showTime":""},"message":"success"}'
+    status-code: 200
+    headers:
+      Content-Type: application/json
+  body-rewrite:
+  - ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/splash\/(show|event\/list2)(\?|$) response-jq if (.data|type)=="object" then (if (.data|has("account")) then .data.account=null else . end) | (if (.data|has("event_list")) then .data.event_list=[] else . end) | (if (.data|has("preload")) then .data.preload=null else . end) | (if (.data|has("show")) then .data.show=null else . end) | if (.data|has("max_time")) then .data.max_time=0 else . end | if (.data|has("min_interval")) then .data.min_interval=31536000 else . end | if (.data|has("pull_interval")) then .data.pull_interval=31536000 else . end else . end
+  - ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/splash\/brand\/list(\?|$) response-jq if (.data|type)=="object" then (if (.data|has("account")) then .data.account=null else . end) | (if (.data|has("event_list")) then .data.event_list=[] else . end) | (if (.data|has("preload")) then .data.preload=null else . end) | (if (.data|has("show")) then .data.show=null else . end) | if (.data|has("max_time")) then .data.max_time=0 else . end | if (.data|has("min_interval")) then .data.min_interval=31536000 else . end | if (.data|has("pull_interval")) then .data.pull_interval=31536000 else . end | if (.data.list|type)=="array" then .data.list=[] else . end else . end
+  - ^https?:\/\/api\.bili(bili\.com|api\.net)\/x\/web-interface\/wbi\/index\/top\/feed\/rcmd\? response-jq if (.data.item|type)=="array" then .data.item|=map(select(type!="object" or .goto!="ad")) else . end
+  - ^https?:\/\/api\.bili(bili\.com|api\.net)\/pgc\/page\/(bangumi|cinema\/tab\?) response-jq if (.result.modules|type)=="array" then .result.modules|=map(if type=="object" and (.style|type)=="string" and (.items|type)=="array" then if (.style|startswith("banner")) then .items|=map(select((.link|type)=="string" and (.link|contains("play")))) elif (.style|startswith("function")) then .items|=map(select((.blink|type)=="string" and (.blink|startswith("bilibili")))) elif ((.module_id as $id|[241,1283,1284,1441]|index($id)) or (.style|startswith("tip"))) then .items=[] else . end else . end) else . end
+  - ^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-room\/v1\/index\/getInfoByRoom(\?|$) response-jq if (.data|type)=="object" then (if (.data|has("activity_banner_info")) then .data.activity_banner_info=null else . end) | (if (.data|has("big_card_info")) then .data.big_card_info=null else . end) | (if (.data|has("function_card")) then .data.function_card=null else . end) | (if (.data|has("progress_for_widget")) then .data.progress_for_widget=null else . end) | if (.data|has("shopping_info")) then .data.shopping_info=null else . end | if (.data.new_tab_info|type)=="object" then (if (.data.new_tab_info.outer_list|type)=="array" then .data.new_tab_info.outer_list|=map(select(type!="object" or .biz_id!=33)) else . end) | (if (.data.new_tab_info.candidate_list|type)=="array" then .data.new_tab_info.candidate_list|=map(select(type!="object" or (.biz_id!=33 and .biz_id!=36 and .biz_id!=162 and .biz_id!=186))) else . end) | (if (.data.new_tab_info.v2_outer_list|type)=="array" then .data.new_tab_info.v2_outer_list|=map(if (type=="object" and (.indices|type)=="array") then .indices|=map(select(.!=33 and .!=36 and .!=162 and .!=186)) else . end) else . end) else . end else . end
+  - ^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-room\/v1\/index\/getInfoByUser(\?|$) response-jq if (.data|type)=="object" then (if (.data|has("play_together_info")) then .data.play_together_info=null else . end) | (if (.data|has("play_together_info_v2")) then .data.play_together_info_v2=null else . end) | (if (.data|has("function_card")) then .data.function_card=null else . end) else . end
+  - ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/feed\/index(\/(relate\/)?story)(\?|$) response-jq if (.data.items|type)=="array" then .data.items|=map(select(type=="object" and ((.card_type|type)!="string" or (.card_type|startswith("cm_")|not)) and ((.card_goto|type)!="string" or (.card_goto|startswith("ad_")|not)) and .goto!="ad" and (.is_ad!=true and .is_ad!=1 and .is_ad!="1") and (.card_goto as $g|["vertical_ad_av","vertical_ad_picture","vertical_ad_live","vertical_pgc"]|index($g)|not))) else . end
+  - '^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-interface\/v2\/room\/recList(\?|$) response-jq def explicit: .==true or .==1 or .=="1"; def livead: if type!="object" then false else ((.is_ad|explicit) or (.show_ad_icon|explicit) or (.ad_transparent_content|if type=="string" then test("\\S") elif type=="object" or type=="array" then length>0 else .==true or (type=="number" and .!=0) end)) end; if (.data.list|type)=="array" then .data.list|=map(select(livead|not)) else . end'
+  script:
+  - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.(view\.v1\.View\/(View|TFInfo|RelatesFeed|PlayerRelates|ViewProgress)|viewunite\.v1\.View\/(View|RelatesFeed|AIRelateAsync|ViewProgress)|playerunite\.v1\.Player\/PlayViewUnite)$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+    argument: '{"cdnOptimize":${args.cdnOptimize|json},"pcdnHost":${args.pcdnHost},"unlockPaidGarment":${args.unlockPaidGarment|json}}'
+  - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.dynamic\.v2\.Dynamic\/Dyn(All|Video)(Personal)?$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+    argument: '{"cdnOptimize":${args.cdnOptimize|json},"pcdnHost":${args.pcdnHost},"followingHotTopics":${args.followingHotTopics|json},"followingMostVisited":${args.followingMostVisited|json},"followingMostVisitedLiveOnly":${args.followingMostVisitedLiveOnly|json}}'
+  - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.interface\.v1\.History\/CursorV2$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+    argument: '{"cdnOptimize":${args.cdnOptimize|json},"pcdnHost":${args.pcdnHost}}'
+  - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.show\.v1\.Popular\/Index$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+    argument: '{"cdnOptimize":${args.cdnOptimize|json},"pcdnHost":${args.pcdnHost}}'
+  - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.playurl\.v1\.PlayURL\/PlayView$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+    argument: '{"cdnOptimize":${args.cdnOptimize|json},"pcdnHost":${args.pcdnHost}}'
+  - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.polymer\.app\.search\.v1\.Search\/SearchAll$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+    argument: '{"cdnOptimize":${args.cdnOptimize|json},"pcdnHost":${args.pcdnHost},"hideSearchGamePromo":${args.hideSearchGamePromo|json},"hideSearchRelated":${args.hideSearchRelated|json}}'
+  - match: ^https:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.community\.service\.dm\.v1\.DM\/DmView$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+    argument: '{"dmCommand":${args.dmCommand|json}}'
+  - match: ^https:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.main\.community\.reply\.v1\.Reply\/(MainList|DetailList|ReplyInfo)$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+  - match: ^https:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.main\.community\.reply\.v2\.Reply\/SubjectDescription$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+  - match: ^https:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.pgc\.gateway\.player\.v2\.PlayURL\/PlayView$
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    binary-mode: true
+    max-size: 0
+  - match: ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/resource\/show\/skin(\?|$)
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    max-size: 0
+    argument: '{"unlockPaidGarment":${args.unlockPaidGarment|json}}'
+  - match: ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/resource\/show\/tab\/v2\?
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    max-size: 0
+  - match: ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/account\/mine\?
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    max-size: 0
+    argument: '{"hideCreatorCenter":${args.hideCreatorCenter|json},"hideMineVip":${args.hideMineVip|json},"unlockPaidGarment":${args.unlockPaidGarment|json}}'
+  - match: ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/search\/square(\?|$)
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    max-size: 0
+    argument: '{"hideSearchTrending":${args.hideSearchTrending|json},"hideSearchDiscover":${args.hideSearchDiscover|json}}'
+  - match: ^(https:\/\/(grpc\.biliapi\.net|app\.biliapi\.net|app\.bilibili\.com|app\.biliapi\.com)\/bilibili\.app\.interface\.v1\.Search\/DefaultWords$|https?:\/\/api\.vc\.bilibili\.com\/search_svr\/v\d+\/Search\/recommend_words(\?|$))
+    name: bilibiliEx.request
+    type: request
+    require-body: false
+    argument: '{"hideSearchDefaultWords":${args.hideSearchDefaultWords|json}}'
+  - match: ^https?:\/\/api\.live\.bili(bili\.com|api\.net)\/xlive\/app-interface\/v2\/index\/feed(\?|$)
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    max-size: 0
+    argument: '{"hideLiveBanner":${args.hideLiveBanner|json}}'
+  - match: ^https?:\/\/api\.live\.bili(bili\.com|api\.net)\/xlive\/app-room\/v2\/index\/getRoomPlayInfo(\?|$)
+    name: bilibiliEx.request
+    type: request
+    require-body: false
+    argument: '{"liveHighestQuality":${args.liveHighestQuality|json}}'
+  - match: ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/x\/v2\/feed\/index(\/story)?(\?|$)
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    max-size: 0
+    argument: '{"cdnOptimize":${args.cdnOptimize|json},"pcdnHost":${args.pcdnHost},"feedVideoOnly":${args.feedVideoOnly|json},"hideFeedVertical":${args.hideFeedVertical|json}}'
+  - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.(net|com))\/bilibili\.app\.viewunite\.v1\.View\/ViewEndPage$
+    name: bilibiliEx.request
+    type: request
+    require-body: false
+    argument: '{"hideViewEndPage":${args.hideViewEndPage|json}}'
+  - match: ^https?:\/\/api\.vc\.bilibili\.com\/topic_svr\/v1\/topic_svr(\?|$)
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    max-size: 0
+    argument: '{"followingHotTopics":${args.followingHotTopics|json}}'
+  - match: ^https?:\/\/api\.vc\.bilibili\.com\/dynamic_svr\/v1\/dynamic_svr\/mix_uplist(\?|$)
+    name: bilibiliEx.response
+    type: response
+    require-body: true
+    max-size: 0
+    argument: '{"followingMostVisited":${args.followingMostVisited|json},"followingMostVisitedLiveOnly":${args.followingMostVisitedLiveOnly|json}}'
+  - match: ^https?:\/\/app\.bili(bili\.com|api\.(net|com))\/bilibiliEx\/
+    name: bilibiliEx.settings
+    type: request
+    require-body: true
+    max-size: 0
+    argument: '{"dmCommand":${args.dmCommand|json},"followingHotTopics":${args.followingHotTopics|json},"followingMostVisited":${args.followingMostVisited|json},"followingMostVisitedLiveOnly":${args.followingMostVisitedLiveOnly|json},"hideCreatorCenter":${args.hideCreatorCenter|json},"hideMineVip":${args.hideMineVip|json},"unlockPaidGarment":${args.unlockPaidGarment|json},"hideSearchTrending":${args.hideSearchTrending|json},"hideSearchDefaultWords":${args.hideSearchDefaultWords|json},"hideSearchDiscover":${args.hideSearchDiscover|json},"hideSearchGamePromo":${args.hideSearchGamePromo|json},"hideSearchRelated":${args.hideSearchRelated|json},"hideViewEndPage":${args.hideViewEndPage|json},"feedVideoOnly":${args.feedVideoOnly|json},"hideFeedVertical":${args.hideFeedVertical|json},"hideLiveBanner":${args.hideLiveBanner|json},"liveHighestQuality":${args.liveHighestQuality|json},"cdnOptimize":${args.cdnOptimize|json},"pcdnHost":${args.pcdnHost}}'
+script-providers:
+  bilibiliEx.request:
+    url: https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/scripts/surge/request.js
+    interval: 86400
+  bilibiliEx.response:
+    url: https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/scripts/surge/response.js
+    interval: 86400
+  bilibiliEx.settings:
+    url: https://raw.githubusercontent.com/nekosayax/bilibiliEx/main/scripts/surge/settings.js
+    interval: 86400
