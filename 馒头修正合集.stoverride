@@ -15,6 +15,11 @@ rules:
   # 金铲铲登录通道 snowflake.qq.com 被秋风广告规则误杀，放行直连；游戏服务器 IP 直连
   - DOMAIN,snowflake.qq.com,全球直连
   - IP-CIDR,43.154.254.84/32,全球直连,no-resolve
+  # Rex 封面 TMDB 与模块更新 GitHub 走日本（握手最快；原 GitHub 走新加坡握手 2.9s）
+  - DOMAIN-SUFFIX,themoviedb.org,🇯🇵 日本节点
+  - DOMAIN-SUFFIX,tmdb.org,🇯🇵 日本节点
+  - DOMAIN-SUFFIX,githubusercontent.com,🇯🇵 日本节点
+  - DOMAIN-SUFFIX,github.com,🇯🇵 日本节点
   # linux.do 被 Google 规则集误收，ECH 握手在港/日出口失败，走美国
   - DOMAIN-SUFFIX,linux.do,🇺🇲 美国节点
   - DOMAIN-SUFFIX,cloudflare-ech.com,🇺🇲 美国节点
